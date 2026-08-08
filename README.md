@@ -125,7 +125,7 @@ cadence dates that carry creditor payments or collected program fee.
   contiguous segment partitions plus suffix-spread candidates rather than an
   exhaustive arbitrary integer optimizer.
 
-## What to submit
+<!-- ## What to submit
 
 Your implementation, your tests, and a short README section describing:
 - your approach and the alternatives you considered,
@@ -134,4 +134,4 @@ Your implementation, your tests, and a short README section describing:
 - assumptions you made, and known edge cases / limitations.
 
 Budget ~5–6 hours. Prefer a correct, well-tested core over breadth. When in
-doubt, write down your assumption and keep going.
+doubt, write down your assumption and keep going. -->

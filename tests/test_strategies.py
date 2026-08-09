@@ -7,9 +7,9 @@ from typing import Sequence
 
 import pytest
 
-from feasibility.engine import evaluate_offer
+from feasibility.engine import EvalContext, PaymentPlan, evaluate_offer
 from feasibility.helpers import load_case
-from feasibility.models import CreditorRules, EvalContext, PaymentPlan
+from feasibility.models import CreditorRules
 from feasibility.strategies import (
     DEFAULT_STRATEGY_REGISTRY,
     BalloonPaymentStrategy,

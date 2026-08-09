@@ -13,8 +13,7 @@ from feasibility.helpers import (
     offer_total_cents,
     program_fee_cents,
 )
-from feasibility.models import Result
-from feasibility.engine import FundsOption
+from feasibility.engine import FundsOption, Result
 
 
 def test_loaders_parse_case1():

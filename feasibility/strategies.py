@@ -12,7 +12,8 @@ from heapq import heappop, heappush
 from typing import Sequence
 
 from feasibility.helpers import compositions
-from feasibility.models import CreditorRules, EvalContext, PaymentPlan
+from feasibility.models import CreditorRules
+from feasibility.engine import EvalContext, PaymentPlan
 
 
 def floor_for_payment(position: int, rules: CreditorRules) -> int:

@@ -214,13 +214,18 @@ def best_feasible_result(
     extra_lump: tuple[date, int] | None = None,
     draft_increment_cents: int = 0,
     strategy_registry: PaymentStrategyRegistry | None = None,
+    candidate_plans: Sequence[PaymentPlan] | None = None,
 ) -> Result | None:
     best_key = None
     best_result: Result | None = None
 
-    for generation_index, plan in enumerate(
-        generate_candidate_payment_plans(ctx, rules, strategy_registry=strategy_registry)
-    ):
+    plans = (
+        candidate_plans
+        if candidate_plans is not None
+        else generate_candidate_payment_plans(ctx, rules, strategy_registry=strategy_registry)
+    )
+
+    for generation_index, plan in enumerate(plans):
         schedule = simulate_plan(
             client,
             rules,
@@ -278,6 +283,11 @@ def compute_additional_funds(
     ctx: EvalContext,
     strategy_registry: PaymentStrategyRegistry | None = None,
 ) -> AdditionalFunds:
+    candidate_plans = generate_candidate_payment_plans(
+        ctx, rules, strategy_registry=strategy_registry
+    )
+
+    lump_limit = money_product(ctx.offer_total_cents, 0.65)
     lump_date = earliest_lump_date(client, ctx)
     if lump_date is None:
         lump_option = FundsOption(
@@ -293,9 +303,10 @@ def compute_additional_funds(
                 rules,
                 ctx,
                 extra_lump=(lump_date, amount),
-                strategy_registry=strategy_registry,
+                candidate_plans=candidate_plans,
             )
-            is not None
+            is not None,
+            hint_limit=lump_limit,
         )
         if lump_amount is None:
             lump_option = FundsOption(
@@ -305,7 +316,6 @@ def compute_additional_funds(
                 reason="No feasible lump-sum amount found",
             )
         else:
-            lump_limit = money_product(ctx.offer_total_cents, 0.65)
             lump_option = funds_option(
                 lump_amount,
                 lump_limit,
@@ -314,6 +324,7 @@ def compute_additional_funds(
             )
 
     future_drafts = future_draft_count(client)
+    monthly_limit = max(10000, money_product(client.draft_amount_cents, 0.40))
     if future_drafts == 0:
         monthly_option = FundsOption(
             amount_cents=0,
@@ -328,9 +339,10 @@ def compute_additional_funds(
                 rules,
                 ctx,
                 draft_increment_cents=amount,
-                strategy_registry=strategy_registry,
+                candidate_plans=candidate_plans,
             )
-            is not None
+            is not None,
+            hint_limit=monthly_limit,
         )
         if monthly_amount is None:
             monthly_option = FundsOption(
@@ -340,7 +352,6 @@ def compute_additional_funds(
                 reason="No feasible monthly increment found",
             )
         else:
-            monthly_limit = max(10000, money_product(client.draft_amount_cents, 0.40))
             monthly_option = funds_option(
                 monthly_amount,
                 monthly_limit,

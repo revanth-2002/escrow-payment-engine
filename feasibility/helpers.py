@@ -145,19 +145,26 @@ def load_case(case_dir: str | Path) -> tuple[Client, Offer, CreditorRules]:
     )
 
 
-def find_minimum_amount(predicate: Callable[[int], bool]) -> int | None:
+def find_minimum_amount(
+    predicate: Callable[[int], bool],
+    hint_limit: int | None = None,
+) -> int | None:
     if predicate(0):
         return 0
 
-    low = 0
-    high = 1
-    for _ in range(40):
-        if predicate(high):
-            break
-        low = high + 1
-        high *= 2
+    if hint_limit is not None and hint_limit > 0 and predicate(hint_limit):
+        low = 1
+        high = hint_limit
     else:
-        return None
+        low = (hint_limit + 1) if (hint_limit is not None and hint_limit > 0) else 1
+        high = max(1, low)
+        for _ in range(40):
+            if predicate(high):
+                break
+            low = high + 1
+            high *= 2
+        else:
+            return None
 
     while low < high:
         mid = (low + high) // 2

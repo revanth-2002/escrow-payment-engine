@@ -114,6 +114,9 @@ cadence dates that carry creditor payments or collected program fee.
 
 ### Assumptions and limitations
 
+- I wanted to collect all the program fee in the first draft,but that would cross the guardrail most of the times,
+  so keeping it to collect max(program fee) as early as possible without crossing the guardrail.
+- We can Calculate `lump_sump` and `monthly_increment` using math formula too,but I'm using binary search as it's latency added is negligible.
 - The current model names the offer balance `current_balance_cents`; this is
   treated as the creditor balance described as `creditor_balance_cents` in the
   assignment.

@@ -101,6 +101,8 @@ on or before `as_of_date`, applies same-day credits before debits, and rejects a
 candidate whose running balance drops below zero. Schedule rows are emitted for
 cadence dates that carry creditor payments or collected program fee.
 
+The new edge cases are added in files naming test_engine_edge_cases.py and test_strategies.py
+
 ### Payment shape interpretation
 
 - `even`: all creditor payments are as equal as possible. Remainder cents are put
